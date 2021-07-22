@@ -1,5 +1,5 @@
 Welcome to the mf-inventory wiki!
 
-## [Installation]()
+## [Installation](https://github.com/meta-hub/mf-inventory/wiki/Installation)
 ## [Features]()
 ## [Examples]()
