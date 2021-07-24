@@ -770,14 +770,12 @@ end
 <details><summary>Original</summary>
 
 ```lua
-self.setAccountMoney = function(accountName, money)
-  if money >= 0 then
+self.addAccountMoney = function(accountName, money)
+  if money > 0 then
     local account = self.getAccount(accountName)
 
     if account then
-      local prevMoney = account.money
-      local newMoney = ESX.Math.Round(money)
-      local diff = math.abs(tonumber(prevMoney) - tonumber(newMoney))
+      local newMoney = account.money + ESX.Math.Round(money)
       account.money = newMoney
 
       self.triggerEvent('esx:setAccountMoney', account)
@@ -789,19 +787,19 @@ end
 </details><details><summary>Modified</summary>
 
 ```lua
-self.setAccountMoney = function(accountName, money)
-  if money >= 0 then
+self.addAccountMoney = function(accountName, money, ignoreInventory)
+  if money > 0 then
     local account = self.getAccount(accountName)
 
     if account then
-      local prevMoney = account.money
-      local newMoney = ESX.Math.Round(money)
-      local diff = math.abs(tonumber(prevMoney) - tonumber(newMoney))
+      local newMoney = account.money + ESX.Math.Round(money)
       account.money = newMoney
 
       self.triggerEvent('esx:setAccountMoney', account)
 
-      exports["mf-inventory"]:setAccountMoney(self.source,self.identifier,accountName,account.money)
+      if not ignoreInventory then
+        exports["mf-inventory"]:setAccountMoney(self.source,self.identifier,accountName,account.money)
+      end
     end
   end
 end
