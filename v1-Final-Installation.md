@@ -394,6 +394,7 @@ end, true, {help = _U('command_clearinventory'), validate = true, arguments = {
 <summary>Modified</summary>
 
 ```lua
+
 ESX.RegisterCommand('clearinventory', 'admin', function(xPlayer, args, showError)
   exports["mf-inventory"]:clearInventory(args.playerId.identifier)
 end, true, {help = _U('command_clearinventory'), validate = true, arguments = {
@@ -510,15 +511,15 @@ print(('[es_extended] [^3WARNING^7] Ignoring invalid item "%s" for "%s"'):format
 ```lua
 self.getInventory = function(minimal)
   if minimal then
-    local items = {}
+    local minimalInventory = {}
 
     for k,v in ipairs(self.inventory) do
       if v.count > 0 then
-        items[v.name] = v.count
+        minimalInventory[v.name] = v.count
       end
     end
 
-    return items
+    return minimalInventory
   else
     return self.inventory
   end
@@ -528,7 +529,7 @@ end
 </details><details><summary>Modified</summary>
 
 ```lua
-self.getInventory = function(minimal)
+self.getInventory = function()
   return exports["mf-inventory"]:getPlayerInventory(self.identifier)
 end
 ```
@@ -552,8 +553,8 @@ end
 </details><details><summary>Modified</summary>
 
 ```lua
-self.getInventoryItem = function(name,count, ...)
-  return exports["mf-inventory"]:getInventoryItem(self.identifier,name,count, ...)
+self.getInventoryItem = function(name, count, ...)
+  return exports["mf-inventory"]:getInventoryItem(self.identifier, name, count, ...)
 end
 ```
 
@@ -567,9 +568,8 @@ self.addInventoryItem = function(name, count)
 
   if item then
     count = ESX.Math.Round(count)
-
-    local newCount = item.count + count
-    item.count = newCount
+    item.count = item.count + count
+    self.weight = self.weight + (item.weight * count)
 
     TriggerEvent('esx:onAddInventoryItem', self.source, item.name, item.count)
     self.triggerEvent('esx:addInventoryItem', item.name, item.count)
@@ -581,7 +581,7 @@ end
 
 ```lua
 self.addInventoryItem = function(name, count, quality, ...)
-  return exports["mf-inventory"]:addInventoryItem(self.identifier,name,count,self.source,quality, ...)
+  return exports["mf-inventory"]:addInventoryItem(self.identifier, name, count, self.source, quality, ...)
 end
 ```
 
@@ -599,6 +599,7 @@ self.removeInventoryItem = function(name, count)
 
     if newCount >= 0 then
       item.count = newCount
+      self.weight = self.weight - (item.weight * count)
 
       TriggerEvent('esx:onRemoveInventoryItem', self.source, item.name, item.count)
       self.triggerEvent('esx:removeInventoryItem', item.name, item.count)
@@ -611,7 +612,7 @@ end
 
 ```lua
 self.removeInventoryItem = function(name, count, ...)
-  return exports["mf-inventory"]:removeInventoryItem(self.identifier,name,count,self.source, ...)
+  return exports["mf-inventory"]:removeInventoryItem(self.identifier, name, count, self.source, ...)
 end
 ```
 
@@ -654,7 +655,7 @@ self.addWeapon = function(weaponName, ammo, ignoreInventory)
     })
 
     self.triggerEvent('esx:addWeapon', weaponName, ammo)
-    self.triggerEvent('esx:addInventoryItem', weaponLabel, false, false)
+    self.triggerEvent('esx:addInventoryItem', weaponLabel, false, true)
 
     if not ignoreInventory then
       exports["mf-inventory"]:addInventoryItem(self.identifier,weaponName,1,self.source)
@@ -668,7 +669,33 @@ end
 <details><summary>Original</summary>
 
 ```lua
-self.removeWeapon = function(weaponName, ammo)
+self.removeWeapon = function(weaponName)
+  local weaponLabel
+
+  for k,v in ipairs(self.loadout) do
+    if v.name == weaponName then
+      weaponLabel = v.label
+
+      for k2,v2 in ipairs(v.components) do
+        self.removeWeaponComponent(weaponName, v2)
+      end
+
+      table.remove(self.loadout, k)
+      break
+    end
+  end
+
+  if weaponLabel then
+    self.triggerEvent('esx:removeWeapon', weaponName)
+    self.triggerEvent('esx:removeInventoryItem', weaponLabel, false, true)
+  end
+end
+```
+
+</details><details><summary>Modified</summary>
+
+```lua
+self.removeWeapon = function(weaponName, ammo, ignoreInventory)
   local weaponLabel
 
   for k,v in ipairs(self.loadout) do
@@ -687,35 +714,6 @@ self.removeWeapon = function(weaponName, ammo)
   if weaponLabel then
     self.triggerEvent('esx:removeWeapon', weaponName, ammo)
     self.triggerEvent('esx:removeInventoryItem', weaponLabel, false, true)
-  end
-end
-```
-
-</details><details><summary>Modified</summary>
-
-```lua
-self.removeWeapon = function(weaponName, ammo, ignoreInventory)
-  local weaponLabel,weaponIndex
-
-  for k,v in ipairs(self.loadout) do
-    if v.name == weaponName then
-      weaponLabel = v.label
-      weaponIndex = k
-
-      for k2,v2 in ipairs(v.components) do
-        self.removeWeaponComponent(weaponName, v2)
-      end
-
-      break
-    end
-  end
-
-  if weaponLabel then
-    local weapon = self.loadout[weaponIndex]
-    table.remove(self.loadout,weaponIndex)
-
-    self.triggerEvent('esx:removeWeapon', weaponName, ammo)     
-    self.triggerEvent('esx:removeInventoryItem', weaponLabel, false, false)
 
     if not ignoreInventory then
       exports["mf-inventory"]:removeInventoryItem(self.identifier,weaponName,1,self.source)
@@ -729,19 +727,19 @@ end
 <details><summary>Original</summary>
 
 ```lua
-  self.setAccountMoney = function(accountName, money)
-    if money >= 0 then
-      local account = self.getAccount(accountName)
+self.setAccountMoney = function(accountName, money)
+  if money >= 0 then
+    local account = self.getAccount(accountName)
 
-      if account then
-        local prevMoney = account.money
-        local newMoney = ESX.Math.Round(money)
-        account.money = newMoney
+    if account then
+      local prevMoney = account.money
+      local newMoney = ESX.Math.Round(money)
+      account.money = newMoney
 
-        self.triggerEvent('esx:setAccountMoney', account)
-      end
+      self.triggerEvent('esx:setAccountMoney', account)
     end
   end
+end
 ```
 
 </details><details><summary>Modified</summary>
@@ -754,7 +752,6 @@ self.setAccountMoney = function(accountName, money)
     if account then
       local prevMoney = account.money
       local newMoney = ESX.Math.Round(money)
-      local diff = math.abs(tonumber(prevMoney) - tonumber(newMoney))
       account.money = newMoney
 
       self.triggerEvent('esx:setAccountMoney', account)
@@ -786,7 +783,7 @@ end
 
 </details><details><summary>Modified</summary>
 
-```lua
+```lua  
 self.addAccountMoney = function(accountName, money, ignoreInventory)
   if money > 0 then
     local account = self.getAccount(accountName)
@@ -837,9 +834,9 @@ self.removeAccountMoney = function(accountName, money, ignoreInventory)
 
       self.triggerEvent('esx:setAccountMoney', account)
 
-        if not ignoreInventory then
-          exports["mf-inventory"]:setAccountMoney(self.source,self.identifier,accountName,account.money)
-        end
+      if not ignoreInventory then
+        exports["mf-inventory"]:setAccountMoney(self.source,self.identifier,accountName,account.money)
+      end
     end
   end
 end
