@@ -61,6 +61,27 @@ Alternative net event:
 TriggerServerEvent("inventory:registerVehicleInventory",plate,class,modelHash)
 ```
 
+## Adding container item with content directly to player inventory:
+```lua
+local xPlayer = ESX.GetPlayerFromId(source)
+local added = exports['mf-inventory']:addContainerItem(xPlayer.identifier,"basic_tools",{
+  {
+    name = "lockpick",
+    count = 5
+  },
+  {
+    name = "water_bottle",
+    count = 1
+  }
+})
+
+if added then
+  print("Item added to inventory.")
+else
+  print("Adding item to inventory failed.")
+end
+```
+
 ## Shops
 You can create shops that allow both buying and selling for fixed values via the config.
 While the inventory logic is handled automatically, you will still need to implement a way to open these shops via the export:
