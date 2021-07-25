@@ -2,4 +2,5 @@
 
 - [fivem-trash](https://github.com/meta-hub/fivem-trash)
 - [esx_shops](https://github.com/MrBluffz/esx_shops)
-- [BluffzJobVault](https://github.com/MrBluffz/BluffzJobVault)
+- [BluffzJobVault (NOTE: Expanded on in fivem-inventoryexamples below)](https://github.com/MrBluffz/BluffzJobVault)
+- [fivem-inventoryexamples](https://github.com/meta-hub/fivem-inventoryexamples)
