@@ -545,7 +545,6 @@ end
 ```lua
 self.setInventory = function(inv)
   self.inventory = inv
-  self.triggerEvent("esx:setInventory",self.getInventory(true))
 end
 ```
 
