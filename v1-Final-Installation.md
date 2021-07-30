@@ -511,15 +511,15 @@ print(('[es_extended] [^3WARNING^7] Ignoring invalid item "%s" for "%s"'):format
 ```lua
 self.getInventory = function(minimal)
   if minimal then
-    local minimalInventory = {}
+    local items = {}
 
     for k,v in ipairs(self.inventory) do
       if v.count > 0 then
-        minimalInventory[v.name] = v.count
+        items[v.name] = v.count
       end
     end
 
-    return minimalInventory
+    return items
   else
     return self.inventory
   end
@@ -529,8 +529,23 @@ end
 </details><details><summary>Modified</summary>
 
 ```lua
-self.getInventory = function()
-  return exports["mf-inventory"]:getPlayerInventory(self.identifier)
+-- Reverted to original after recent changes.
+```
+
+</details></details>
+<details><summary>self.setInventory</summary>
+<details><summary>Original</summary>
+
+```lua
+-- Original does not exist. Add this function.
+```
+
+</details><details><summary>Modified</summary>
+
+```lua
+self.setInventory = function(inv)
+  self.inventory = inv
+  self.triggerEvent("esx:setInventory",self.getInventory(true))
 end
 ```
 
