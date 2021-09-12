@@ -857,3 +857,24 @@ end
 ```
 
 </details></details>
+<details><summary>self.canCarryItem</summary>
+<details><summary>Original</summary>
+
+```lua
+self.canCarryItem = function(name, count)
+	local currentWeight, itemWeight = self.weight, ESX.Items[name].weight
+	local newWeight = currentWeight + (itemWeight * count)
+
+	return newWeight <= self.maxWeight
+end
+```
+
+</details><details><summary>Modified</summary>
+
+```lua
+self.canCarryItem = function(name, count)
+  return exports['mf-inventory']:canCarry(self.identifier,name,count)
+end
+```
+
+</details></details>
