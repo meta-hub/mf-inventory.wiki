@@ -872,8 +872,36 @@ end
 </details><details><summary>Modified</summary>
 
 ```lua
-self.canCarryItem = function(name, count)
-  return exports['mf-inventory']:canCarry(self.identifier,name,count)
+self.canCarryItem = function(...)
+  return exports['mf-inventory']:canCarry(self.identifier,...)
+end
+```
+
+</details></details>
+<details><summary>self.canSwapItem</summary>
+<details><summary>Original</summary>
+
+```lua
+self.canSwapItem = function(firstItem, firstItemCount, testItem, testItemCount)
+  local firstItemObject = self.getInventoryItem(firstItem)
+  local testItemObject = self.getInventoryItem(testItem)
+
+  if firstItemObject.count >= firstItemCount then
+    local weightWithoutFirstItem = ESX.Math.Round(self.weight - (firstItemObject.weight * firstItemCount))
+    local weightWithTestItem = ESX.Math.Round(weightWithoutFirstItem + (testItemObject.weight * testItemCount))
+
+    return weightWithTestItem <= self.maxWeight
+  end
+
+  return false
+end
+```
+
+</details><details><summary>Modified</summary>
+
+```lua
+self.canSwapItem = function(...)
+  return exports['mf-inventory']:canSwap(self.identifier,...)
 end
 ```
 
