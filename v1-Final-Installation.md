@@ -370,7 +370,6 @@ function StartServerSyncLoops()
             TriggerServerEvent('esx:updateWeaponAmmo', weapon.name, ammoCount, removeWeapon)
           end
         end
-        end
       end
     end
   end)
