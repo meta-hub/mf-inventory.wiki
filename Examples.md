@@ -6,6 +6,20 @@ exports["mf-inventory"]:onReady(function()
 end)
 ```
 
+## Get Inventory Data
+```lua
+-- client side:
+exports["mf-inventory"]:getInventory(identifier,function(inv)
+  -- Do something with inventory here...
+  -- {
+  --   identifier = "",
+  --   weight = 0.0,
+  --   maxWeight = 50.0,
+  --   maxSlots = 40,
+  --   items = {}
+  -- }
+end)
+
 ## Get Inventory Items
 ```lua
 -- client side:
