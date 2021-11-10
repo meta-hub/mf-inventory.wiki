@@ -8,7 +8,7 @@ end)
 
 ## Get Inventory Data
 ```lua
--- client side:
+-- server side:
 local inv = exports["mf-inventory"]:getInventory(identifier)
   -- {
   --   identifier = "",
