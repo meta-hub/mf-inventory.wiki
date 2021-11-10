@@ -19,6 +19,7 @@ exports["mf-inventory"]:getInventory(identifier,function(inv)
   --   items = {}
   -- }
 end)
+```
 
 ## Get Inventory Items
 ```lua
