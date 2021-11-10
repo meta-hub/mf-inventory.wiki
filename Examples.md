@@ -9,8 +9,7 @@ end)
 ## Get Inventory Data
 ```lua
 -- client side:
-exports["mf-inventory"]:getInventory(identifier,function(inv)
-  -- Do something with inventory here...
+local inv = exports["mf-inventory"]:getInventory(identifier)
   -- {
   --   identifier = "",
   --   weight = 0.0,
@@ -18,7 +17,6 @@ exports["mf-inventory"]:getInventory(identifier,function(inv)
   --   maxSlots = 40,
   --   items = {}
   -- }
-end)
 ```
 
 ## Get Inventory Items
