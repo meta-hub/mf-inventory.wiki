@@ -53,7 +53,7 @@ local items = exports["mf-inventory"]:buildInventoryItems({       -- Construct t
 -- To create an inventory that will save to the database:
 exports["mf-inventory"]:createInventory(uniqueIdentifier,inventoryType,inventorySubType,inventoryLabel,maxWeight,maxSlots,items)
 -- To create a temporary inventory that will never save to the database (think disposable: item dump for admins).
-exports["mf-inventory"]:createTemporaryInventory(inventoryType,inventorySubType,inventoryLabel,maxWeight,maxSlots,items)
+local tempInvId = exports["mf-inventory"]:createTemporaryInventory(inventoryType,inventorySubType,inventoryLabel,maxWeight,maxSlots,items)
 ```
 
 ```lua
