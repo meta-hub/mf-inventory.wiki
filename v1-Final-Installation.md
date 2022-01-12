@@ -824,7 +824,7 @@ end
 </details><details><summary>Modified</summary>
 
 ```lua
-self.addWeapon = function(weaponName, ammo, ignoreInventory)
+self.addWeapon = function(weaponName, ammo, metadata, ignoreInventory)
   if not self.hasWeapon(weaponName) then
     local weaponLabel = ESX.GetWeaponLabel(weaponName)
 
@@ -837,10 +837,10 @@ self.addWeapon = function(weaponName, ammo, ignoreInventory)
     })
 
     self.triggerEvent('esx:addWeapon', weaponName, ammo)
-    self.triggerEvent('esx:addInventoryItem', weaponLabel, false, true)
+    self.triggerEvent('esx:addInventoryItem', weaponLabel, false, false)
 
     if not ignoreInventory then
-      exports["mf-inventory"]:addInventoryItem(self.identifier,weaponName,1,self.source)
+      exports["mf-inventory"]:addInventoryItem(self.identifier,weaponName,1,self.source,100,metadata)
     end
   end
 end
@@ -1030,10 +1030,10 @@ end
 
 ```lua
 self.canCarryItem = function(name, count)
-	local currentWeight, itemWeight = self.weight, ESX.Items[name].weight
-	local newWeight = currentWeight + (itemWeight * count)
+  local currentWeight, itemWeight = self.weight, ESX.Items[name].weight
+  local newWeight = currentWeight + (itemWeight * count)
 
-	return newWeight <= self.maxWeight
+  return newWeight <= self.maxWeight
 end
 ```
 
